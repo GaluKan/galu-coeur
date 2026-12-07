@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galu Cœur</title>
+<style>
+  :root {
+    --rouge: #e11d2e;
+    --rouge-clair: #ff4d5e;
+    --noir: #0d0d0f;
+    --gris: #1b1b20;
+    --texte: #f4f4f5;
+    --couleur: #e11d2e;     /* couleur de zone, changée en JS */
+    --duree: 0.85s;         /* durée d'un battement, changée en JS */
+    --echelle: 1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; color: var(--texte);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+
+  /* ---------------- OVERLAY ---------------- */
+  #overlay { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; }
+  body.mode-overlay #overlay { display: flex; }
+  body.mode-overlay #config { display: none; }
+
+  .widget {
+    display: flex; align-items: center; gap: 18px;
+    padding: 14px 26px 14px 18px;
+    border-radius: 999px;
+    background: rgba(13,13,15,.78);
+    border: 2px solid var(--couleur);
+    box-shadow: 0 0 24px color-mix(in srgb, var(--couleur) 55%, transparent);
+    transform: scale(var(--echelle));
+    transition: border-color .6s, box-shadow .6s, opacity .6s;
+  }
+  .widget.sans-fond { background: transparent; border-color: transparent; box-shadow: none; }
+  .widget.hors-ligne { opacity: .45; }
+
+  .coeur { width: 74px; height: 74px; position: relative; flex: none; }
+  .coeur svg { width: 100%; height: 100%; overflow: visible;
+    filter: drop-shadow(0 0 10px var(--couleur)); }
+  .coeur path { fill: var(--couleur); transition: fill .6s; }
+  .coeur .bat { animation: battement var(--duree) infinite; transform-origin: 50% 55%; }
+  .widget.hors-ligne .coeur .bat { animation: none; }
+  @keyframes battement {
+    0%   { transform: scale(1); }
+    14%  { transform: scale(1.18); }
+    28%  { transform: scale(.98); }
+    42%  { transform: scale(1.10); }
+    70%  { transform: scale(1); }
+    100% { transform: scale(1); }
+  }
+  .onde { position: absolute; inset: 0; border-radius: 50%;
+    border: 3px solid var(--couleur); opacity: 0;
+    animation: onde var(--duree) infinite; }
+  .widget.hors-ligne .onde { animation: none; }
+  @keyframes onde {
+    0% { transform: scale(.6); opacity: .7; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+
+  .infos { display: flex; flex-direction: column; line-height: 1; }
+  .valeur { display: flex; align-items: baseline; gap: 8px; }
+  .bpm { font-size: 64px; font-weight: 900; letter-spacing: -2px;
+    font-variant-numeric: tabular-nums; min-width: 2.2ch;
+    text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  .unite { font-size: 20px; font-weight: 800; color: var(--couleur); transition: color .6s; }
+  .zone { margin-top: 6px; font-size: 15px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 2px; color: #d4d4d8; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+  .ecg { width: 140px; height: 40px; flex: none; }
+  .ecg polyline { fill: none; stroke: var(--couleur); stroke-width: 3;
+    stroke-linejoin: round; stroke-linecap: round; transition: stroke .6s;
+    filter: drop-shadow(0 0 4px var(--couleur)); }
+  .widget.sans-ecg .ecg { display: none; }
+  .widget.sans-zone .zone { display: none; }
+
+  /* ---------------- CONFIGURATION ---------------- */
+  #config { min-height: 100vh; background: var(--noir); padding: 28px 18px 60px; }
+  .carte { max-width: 680px; margin: 0 auto; }
+  h1 { font-size: 30px; font-weight: 900; margin-bottom: 4px; }
+  h1 span { color: var(--rouge); }
+  .sous-titre { color: #a1a1aa; margin-bottom: 26px; }
+  fieldset { border: 1px solid #2a2a31; border-radius: 14px; padding: 18px; margin-bottom: 18px;
+    background: var(--gris); }
+  legend { padding: 0 8px; font-weight: 800; color: var(--rouge-clair); }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 6px; }
+  input[type=text], input[type=password], select {
+    width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #3f3f46;
+    background: #101014; color: var(--texte); font-size: 15px; }
+  input[type=range] { width: 100%; accent-color: var(--rouge); }
+  .ligne { display: flex; gap: 14px; flex-wrap: wrap; }
+  .ligne > div { flex: 1 1 140px; }
+  .cases label { display: flex; align-items: center; gap: 8px; font-weight: 500; margin: 8px 0; }
+  .cases input { accent-color: var(--rouge); width: 18px; height: 18px; }
+  .aide { font-size: 13px; color: #a1a1aa; margin-top: 6px; line-height: 1.45; }
+  .aide a { color: var(--rouge-clair); }
+  .bloc-source { display: none; }
+  .bloc-source.actif { display: block; }
+  .apercu { height: 160px; border-radius: 14px; margin-bottom: 18px; position: relative; overflow: hidden;
+    background:
+      repeating-conic-gradient(#1f1f25 0 25%, #16161b 0 50%) 0 0 / 22px 22px; }
+  .apercu iframe { width: 100%; height: 100%; border: 0; }
+  .url { display: flex; gap: 8px; }
+  .url input { flex: 1; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  button { padding: 11px 18px; border-radius: 10px; border: 0; background: var(--rouge);
+    color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; }
+  button:hover { background: var(--rouge-clair); }
+  .ok { color: #4ade80; font-size: 13px; margin-top: 6px; min-height: 18px; }
+  ol.etapes { margin: 8px 0 0 20px; font-size: 14px; line-height: 1.6; color: #d4d4d8; }
+</style>
+</head>
+<body>
+
+<!-- =============== OVERLAY (ce qui s'affiche dans le live) =============== -->
+<div id="overlay">
+  <div class="widget hors-ligne" id="widget">
+    <div class="coeur">
+      <div class="onde"></div>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <g class="bat">
+          <path d="M50 88 C20 66 6 50 6 32 C6 18 17 8 30 8 C39 8 46 13 50 20 C54 13 61 8 70 8 C83 8 94 18 94 32 C94 50 80 66 50 88 Z"/>
+        </g>
+      </svg>
+    </div>
+    <div class="infos">
+      <div class="valeur"><span class="bpm" id="bpm">--</span><span class="unite">BPM</span></div>
+      <div class="zone" id="zone">Connexion…</div>
+    </div>
+    <svg class="ecg" viewBox="0 0 140 40" preserveAspectRatio="none"><polyline id="ecg" points=""/></svg>
+  </div>
+</div>
+
+<!-- =============== PAGE DE CONFIGURATION =============== -->
+<div id="config">
+  <div class="carte">
+    <h1>Galu <span>Cœur</span> ❤</h1>
+    <p class="sous-titre">Ton rythme cardiaque en direct dans TikTok Live Studio.</p>
+
+    <fieldset>
+      <legend>1. Source du rythme cardiaque</legend>
+      <label for="source">Service</label>
+      <select id="source">
+        <option value="hyperate">HypeRate (gratuit, recommandé)</option>
+        <option value="pulsoid">Pulsoid (token = offre BRO)</option>
+        <option value="demo">Démo (faux battements pour tester)</option>
+      </select>
+
+      <div class="bloc-source" data-source="hyperate">
+        <label for="hrId">ID HypeRate (affiché dans l'appli de la montre)</label>
+        <input type="text" id="hrId" placeholder="ex : A1B2C">
+        <label for="hrKey">Clé API HypeRate</label>
+        <input type="password" id="hrKey" placeholder="reçue par mail">
+        <p class="aide">Clé gratuite à demander sur <a href="https://www.hyperate.io/api" target="_blank" rel="noopener">hyperate.io/api</a>
+          (offre « Research &amp; Indie »). Astuce : mets l'ID <b>internal-testing</b> pour tester ta clé sans la montre.</p>
+      </div>
+
+      <div class="bloc-source" data-source="pulsoid">
+        <label for="psToken">Token Pulsoid</label>
+        <input type="password" id="psToken" placeholder="créé sur pulsoid.net/ui/keys">
+        <p class="aide">Crée-le sur <a href="https://pulsoid.net/ui/keys" target="_blank" rel="noopener">pulsoid.net/ui/keys</a>.</p>
+      </div>
+
+      <div class="bloc-source" data-source="demo">
+        <p class="aide">Mode démo : un rythme simulé qui monte et descend, pour régler le look sans montre.</p>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Apparence</legend>
+      <div class="ligne">
+        <div>
+          <label for="taille">Taille : <span id="tailleVal">100</span>%</label>
+          <input type="range" id="taille" min="50" max="200" step="5" value="100">
+        </div>
+        <div>
+          <label for="max">Ta fréquence max (pour les zones)</label>
+          <input type="text" id="max" value="190" inputmode="numeric">
+        </div>
+      </div>
+      <div class="cases">
+        <label><input type="checkbox" id="fond" checked> Fond noir arrondi</label>
+        <label><input type="checkbox" id="ecgOn" checked> Tracé ECG animé</label>
+        <label><input type="checkbox" id="zoneOn" checked> Texte de zone (Zen, Chaud, En feu…)</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. Aperçu et lien</legend>
+      <div class="apercu"><iframe id="apercu" title="Aperçu"></iframe></div>
+      <div class="url">
+        <input type="text" id="lien" readonly>
+        <button id="copier">Copier</button>
+      </div>
+      <p class="ok" id="ok"></p>
+      <p class="aide">Ce lien contient ta clé : ne le montre pas à l'écran ni à personne.</p>
+      <ol class="etapes">
+        <li>TikTok Live Studio → <b>+ Ajouter une source</b> → <b>Lien</b> (Link).</li>
+        <li>Colle le lien, taille personnalisée <b>800 × 300</b>.</li>
+        <li>Place le widget où tu veux sur ta scène.</li>
+      </ol>
+    </fieldset>
+  </div>
+</div>
+
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const enOverlay = params.has('src');
+
+  /* =================== OVERLAY =================== */
+  if (enOverlay) {
+    document.body.classList.add('mode-overlay');
+    const widget = document.getElementById('widget');
+    const elBpm = document.getElementById('bpm');
+    const elZone = document.getElementById('zone');
+    const elEcg = document.getElementById('ecg');
+    const root = document.documentElement.style;
+
+    const src = params.get('src');
+    const fcMax = Math.max(120, parseInt(params.get('max') || '190', 10) || 190);
+    const echelleVoulue = (parseInt(params.get('taille') || '100', 10) || 100) / 100;
+    // Réduit automatiquement le widget s'il ne rentre pas dans la zone
+    function ajuster() {
+      const l = widget.offsetWidth, h = widget.offsetHeight;
+      const e = Math.min(echelleVoulue, innerWidth * 0.96 / l, innerHeight * 0.96 / h);
+      root.setProperty('--echelle', e.toFixed(3));
+    }
+    addEventListener('resize', ajuster);
+    setTimeout(ajuster, 50);
+    if (params.get('fond') === '0') widget.classList.add('sans-fond');
+    if (params.get('ecg') === '0') widget.classList.add('sans-ecg');
+    if (params.get('zone') === '0') widget.classList.add('sans-zone');
+
+    // Zones en % de la fréquence max
+    const zones = [
+      { lim: 0.50, nom: 'Zen',        coul: '#38bdf8' },
+      { lim: 0.60, nom: 'Tranquille', coul: '#22c55e' },
+      { lim: 0.70, nom: 'Ça monte',   coul: '#facc15' },
+      { lim: 0.80, nom: 'Chaud !',    coul: '#f97316' },
+      { lim: 0.90, nom: 'En feu 🔥',  coul: '#e11d2e' },
+      { lim: 9.99, nom: 'Au max !!',  coul: '#d946ef' },
+    ];
+
+    let dernierBpm = 0, derniereMaj = 0, bpmAffiche = 0;
+
+    function majBpm(bpm) {
+      bpm = Math.round(Number(bpm));
+      if (!bpm || bpm < 25 || bpm > 250) return;
+      dernierBpm = bpm;
+      derniereMaj = Date.now();
+      widget.classList.remove('hors-ligne');
+      const z = zones.find(z => bpm / fcMax < z.lim);
+      root.setProperty('--couleur', z.coul);
+      root.setProperty('--duree', (60 / bpm).toFixed(3) + 's');
+      elZone.textContent = z.nom;
+    }
+
+    // Le chiffre glisse doucement vers la vraie valeur
+    setInterval(() => {
+      if (!dernierBpm) return;
+      if (bpmAffiche === 0) bpmAffiche = dernierBpm;
+      else if (bpmAffiche !== dernierBpm) bpmAffiche += Math.sign(dernierBpm - bpmAffiche);
+      elBpm.textContent = bpmAffiche;
+    }, 90);
+
+    // Si plus de données depuis 20 s : widget grisé
+    setInterval(() => {
+      if (derniereMaj && Date.now() - derniereMaj > 20000) {
+        widget.classList.add('hors-ligne');
+        elBpm.textContent = '--';
+        elZone.textContent = 'Montre déconnectée';
+        dernierBpm = 0; bpmAffiche = 0;
+      }
+    }, 2000);
+
+    // Tracé ECG qui défile, un pic par battement
+    const N = 70, pts = new Array(N).fill(20);
+    let phase = 0, tPrec = performance.now();
+    const forme = [20, 18, 21, 20, 4, 36, 14, 20, 20, 17, 20]; // P-QRS-T simplifié
+    function dessinerEcg(t) {
+      const dt = (t - tPrec) / 1000; tPrec = t;
+      const bps = dernierBpm ? dernierBpm / 60 : 0;
+      phase += dt * bps;
+      let y = 20;
+      if (dernierBpm) {
+        const p = phase % 1;
+        if (p < 0.35) y = forme[Math.min(forme.length - 1, Math.floor(p / 0.35 * forme.length))];
+      }
+      pts.shift(); pts.push(y);
+      elEcg.setAttribute('points', pts.map((v, i) => (i * 140 / (N - 1)).toFixed(1) + ',' + v).join(' '));
+      requestAnimationFrame(dessinerEcg);
+    }
+    requestAnimationFrame(dessinerEcg);
+
+    // ---------- Connexions ----------
+    function reconnexion(fn) { elZone.textContent = 'Reconnexion…'; setTimeout(fn, 5000); }
+
+    function hypeRate() {
+      const id = params.get('id'), key = params.get('key');
+      if (!id || !key) { elZone.textContent = 'ID ou clé manquant'; return; }
+      let ws, hb;
+      const connecter = () => {
+        ws = new WebSocket('wss://app.hyperate.io/socket/websocket?token=' + encodeURIComponent(key));
+        ws.onopen = () => {
+          elZone.textContent = 'En attente de la montre…';
+          ws.send(JSON.stringify({ topic: 'hr:' + id, event: 'phx_join', payload: {}, ref: 0 }));
+          hb = setInterval(() => ws.readyState === 1 &&
+            ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: 0 })), 10000);
+        };
+        ws.onmessage = e => {
+          try { const m = JSON.parse(e.data);
+            if (m.event === 'hr_update' && m.payload) majBpm(m.payload.hr);
+          } catch (_) {}
+        };
+        ws.onclose = () => { clearInterval(hb); reconnexion(connecter); };
+        ws.onerror = () => ws.close();
+      };
+      connecter();
+    }
+
+    function pulsoid() {
+      const token = params.get('token');
+      if (!token) { elZone.textContent = 'Token manquant'; return; }
+      let ws;
+      const connecter = () => {
+        ws = new WebSocket('wss://dev.pulsoid.net/api/v1/data/real_time?access_token=' + encodeURIComponent(token));
+        ws.onopen = () => { elZone.textContent = 'En attente de la montre…'; };
+        ws.onmessage = e => {
+          try { const m = JSON.parse(e.data);
+            if (m.data && m.data.heart_rate) majBpm(m.data.heart_rate);
+          } catch (_) {}
+        };
+        ws.onclose = () => reconnexion(connecter);
+        ws.onerror = () => ws.close();
+      };
+      connecter();
+    }
+
+    function demo() {
+      let t = 0;
+      setInterval(() => {
+        t += 1;
+        const base = 95 + 55 * Math.sin(t / 12) + 15 * Math.sin(t / 3.3);
+        majBpm(base + (Math.random() * 6 - 3));
+      }, 1000);
+    }
+
+    if (src === 'hyperate') hypeRate();
+    else if (src === 'pulsoid') pulsoid();
+    else demo();
+    return;
+  }
+
+  /* =================== CONFIGURATION =================== */
+  const $ = id => document.getElementById(id);
+  const champs = ['source', 'hrId', 'hrKey', 'psToken', 'taille', 'max', 'fond', 'ecgOn', 'zoneOn'];
+
+  // Réglages retenus dans ce navigateur (jamais envoyés ailleurs)
+  try {
+    const s = JSON.parse(localStorage.getItem('galu-coeur') || '{}');
+    champs.forEach(c => { if (c in s) { const el = $(c); el.type === 'checkbox' ? el.checked = s[c] : el.value = s[c]; } });
+  } catch (_) {}
+
+  function construireLien(pourApercu) {
+    const p = new URLSearchParams();
+    let src = $('source').value;
+    // Dans l'aperçu, tant que la clé n'est pas remplie, on montre la démo
+    if (pourApercu && ((src === 'hyperate' && (!$('hrId').value.trim() || !$('hrKey').value.trim())) ||
+                       (src === 'pulsoid' && !$('psToken').value.trim()))) src = 'demo';
+    p.set('src', src);
+    if (src === 'hyperate') { p.set('id', $('hrId').value.trim()); p.set('key', $('hrKey').value.trim()); }
+    if (src === 'pulsoid') p.set('token', $('psToken').value.trim());
+    p.set('taille', $('taille').value);
+    p.set('max', $('max').value.trim() || '190');
+    if (!$('fond').checked) p.set('fond', '0');
+    if (!$('ecgOn').checked) p.set('ecg', '0');
+    if (!$('zoneOn').checked) p.set('zone', '0');
+    return location.origin + location.pathname + '?' + p.toString();
+  }
+
+  let minuteur;
+  function maj() {
+    const src = $('source').value;
+    document.querySelectorAll('.bloc-source').forEach(b => b.classList.toggle('actif', b.dataset.source === src));
+    $('tailleVal').textContent = $('taille').value;
+    $('lien').value = construireLien(false);
+    try {
+      const s = {}; champs.forEach(c => { const el = $(c); s[c] = el.type === 'checkbox' ? el.checked : el.value; });
+      localStorage.setItem('galu-coeur', JSON.stringify(s));
+    } catch (_) {}
+    clearTimeout(minuteur);
+    minuteur = setTimeout(() => {
+      const u = construireLien(true);
+      if ($('apercu').dataset.u !== u) { $('apercu').dataset.u = u; $('apercu').src = u; }
+    }, 400);
+  }
+  champs.forEach(c => $(c).addEventListener('input', maj));
+  champs.forEach(c => $(c).addEventListener('change', maj));
+
+  $('copier').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('lien').value); }
+    catch (_) { $('lien').select(); document.execCommand('copy'); }
+    $('ok').textContent = 'Lien copié ✔ Colle-le dans TikTok Live Studio.';
+    setTimeout(() => $('ok').textContent = '', 3500);
+  });
+
+  maj();
+})();
+</script>
+</body>
+</html>
