@@ -138,6 +138,47 @@
   .s-mini .bpm { font-size: 44px; line-height: 1; letter-spacing: -1px; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
   .s-mini .unite { font-size: 12px; font-weight: 800; letter-spacing: 3px; }
 
+  /* ---------- Style 7 : Duck Élite ---------- */
+  .s-duck { display: flex; align-items: center; --or: #f5c542; --or-fonce: #b8860b; }
+  .s-duck .logo { width: 150px; height: 150px; flex: none; position: relative; z-index: 2; }
+  .s-duck .logo img { width: 100%; height: 100%; display: block; border-radius: 50%;
+    animation: logoBat var(--duree) infinite; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+  .s-duck .logo::after { content: ''; position: absolute; inset: 4px; border-radius: 50%;
+    box-shadow: 0 0 22px 4px rgba(245,197,66,.65); animation: halo var(--duree) infinite; z-index: -1; }
+  @keyframes logoBat { 0%, 70%, 100% { transform: scale(1); } 14% { transform: scale(1.045); } 42% { transform: scale(1.025); } }
+  @keyframes halo { 0%, 70%, 100% { opacity: .45; } 14% { opacity: 1; } }
+  .s-duck .panneau { position: relative; margin-left: -46px; padding: 12px 30px 12px 62px; min-height: 116px;
+    display: flex; align-items: center; gap: 18px; border-radius: 0 64px 64px 0; overflow: hidden;
+    border: 3px solid transparent;
+    background:
+      linear-gradient(135deg, #17130a, #050505 55%, #1a1408) padding-box,
+      linear-gradient(90deg, #8a6514, #ffe08a 30%, #c8961e 60%, #ffe08a 85%, #8a6514) border-box;
+    box-shadow: 0 0 24px rgba(245,197,66,.35), inset 0 0 30px rgba(0,0,0,.8); }
+  .s-duck.sans-fond .panneau { background: transparent; border-color: transparent; box-shadow: none; }
+  .s-duck .txt { display: flex; flex-direction: column; line-height: 1; position: relative; z-index: 1; }
+  .s-duck .marque { font: 800 15px Georgia, "Times New Roman", serif; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--or); text-shadow: 0 0 8px rgba(245,197,66,.5); }
+  .s-duck .valeur { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 4px; }
+  .s-duck .bpm { font: 900 64px Georgia, "Times New Roman", serif; letter-spacing: -1px; min-width: 2.1ch;
+    background: linear-gradient(180deg, #fff6d0 0%, #ffd75e 40%, #c48a12 75%, #ffe38f 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.8)); }
+  .s-duck .unite { font: 800 18px Georgia, serif; color: var(--or); letter-spacing: 2px; }
+  .s-duck svg.petit { width: 26px; height: 26px; overflow: visible; align-self: center;
+    filter: drop-shadow(0 0 6px var(--or)); }
+  .s-duck svg.petit path { fill: var(--or); }
+  .s-duck .ligne-zone { display: flex; align-items: center; gap: 8px; }
+  .s-duck .pastille { width: 11px; height: 11px; border-radius: 50%; background: var(--couleur);
+    box-shadow: 0 0 8px var(--couleur); transition: background .6s, box-shadow .6s; }
+  .s-duck .zone { font: 700 14px Georgia, serif; letter-spacing: 3px; text-transform: uppercase; color: #f3e3b0; }
+  .s-duck.sans-zone .ligne-zone { display: none; }
+  .s-duck .ecg { width: 130px; height: 46px; flex: none; position: relative; z-index: 1; }
+  .s-duck .ecg polyline { stroke: var(--or); filter: drop-shadow(0 0 4px var(--or)); }
+  .s-duck .paillette { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #ffe9a8;
+    box-shadow: 0 0 6px 2px rgba(255,215,94,.7); opacity: 0; animation: paillette 3s infinite; }
+  @keyframes paillette { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
+  .s-duck.sans-fond .paillette { display: none; }
+
   /* ======================= CONFIGURATION ======================= */
   #config { min-height: 100vh; background: var(--noir); padding: 28px 18px 60px; }
   .carte { max-width: 760px; margin: 0 auto; }
@@ -240,7 +281,7 @@
       </div>
       <div class="cases">
         <label><input type="checkbox" id="fond" checked> Fond / cadre derrière le widget</label>
-        <label><input type="checkbox" id="ecgOn" checked> Tracé ECG animé (Capsule, Néon, Moniteur)</label>
+        <label><input type="checkbox" id="ecgOn" checked> Tracé ECG animé (Capsule, Néon, Moniteur, Duck Élite)</label>
         <label><input type="checkbox" id="zoneOn" checked> Texte de zone (Zen, Chaud, En feu…)</label>
       </div>
     </fieldset>
@@ -298,6 +339,17 @@
       <div class="zone coul">Connexion…</div>` },
     mini: { nom: 'Mini', info: 'vertical, coin d\'écran', html: () => `
       ${coeurSvg('petit')}<span class="bpm">--</span><span class="unite coul">BPM</span>` },
+    duck: { nom: 'Duck Élite', info: 'logo de l\'agence', html: () => `
+      <div class="logo"><img src="logo-duck-elite.webp" alt="Duck Élite"></div>
+      <div class="panneau">
+        ${[[18,12,0],[42,78,.7],[63,20,1.4],[80,70,2.1],[30,50,1.1],[90,30,2.6]].map(([x,y,d]) =>
+          `<span class="paillette" style="left:${x}%;top:${y}%;animation-delay:${d}s"></span>`).join('')}
+        <div class="txt">
+          <span class="marque">Duck Élite</span>
+          <div class="valeur"><span class="bpm">--</span>${coeurSvg('petit')}<span class="unite">BPM</span></div>
+          <div class="ligne-zone"><span class="pastille"></span><span class="zone">Connexion…</span></div>
+        </div>${ecgSvg(130)}
+      </div>` },
   };
 
   const params = new URLSearchParams(location.search);
