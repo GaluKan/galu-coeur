@@ -3,7 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Galu Cœur</title>
+<title>Galu Cœur – Ton rythme cardiaque en live</title>
+<meta name="description" content="Galu Cœur : affiche ton rythme cardiaque en direct sur tes lives TikTok, avec plusieurs styles d'overlay.">
+<meta name="theme-color" content="#0d0d0f">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Galu Cœur – Ton rythme cardiaque en live">
+<meta property="og:description" content="Affiche ton rythme cardiaque en direct sur tes lives TikTok.">
+<meta property="og:image" content="https://galukan.github.io/galu-coeur/icon-512.png">
+<meta property="og:url" content="https://galukan.github.io/galu-coeur/">
 <style>
   :root {
     --rouge: #e11d2e;
@@ -184,6 +194,8 @@
   .carte { max-width: 760px; margin: 0 auto; }
   h1 { font-size: 30px; font-weight: 900; margin-bottom: 4px; }
   h1 span { color: var(--rouge); }
+  h1 { display: flex; align-items: center; gap: 12px; }
+  .logo-titre { width: 44px; height: 44px; border-radius: 10px; box-shadow: 0 0 18px rgba(225,29,46,.45); }
   .sous-titre { color: #a1a1aa; margin-bottom: 26px; }
   fieldset { border: 1px solid #2a2a31; border-radius: 14px; padding: 18px; margin-bottom: 18px; background: var(--gris); }
   legend { padding: 0 8px; font-weight: 800; color: var(--rouge-clair); }
@@ -231,7 +243,7 @@
 <!-- =============== PAGE DE CONFIGURATION =============== -->
 <div id="config">
   <div class="carte">
-    <h1>Galu <span>Cœur</span> ❤</h1>
+    <h1><img class="logo-titre" src="favicon.svg" alt=""><b>Galu <span>Cœur</span></b></h1>
     <p class="sous-titre">Ton rythme cardiaque en direct dans TikTok Live Studio.</p>
 
     <fieldset>
