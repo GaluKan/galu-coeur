@@ -583,7 +583,31 @@
   .bloc-source.actif { display: block; }
   .damier { background: repeating-conic-gradient(#1f1f25 0 25%, #16161b 0 50%) 0 0 / 22px 22px; }
 
-  .styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .choisi { font-size: 14px; color: #a1a1aa; margin-bottom: 12px; }
+  .choisi b { color: #fff; }
+  .onglets { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: thin; }
+  .onglet { flex: none; padding: 8px 14px; border-radius: 999px; border: 1px solid #3f3f46; background: #101014;
+    color: #d4d4d8; font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  .onglet span { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #27272a; font-size: 12px; color: #a1a1aa; }
+  .onglet:hover { border-color: #71717a; }
+  .onglet.actif { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+  .onglet.actif span { background: rgba(0,0,0,.25); color: #fff; }
+  .outils { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .outils input { flex: 1 1 220px; width: auto; }
+  .outils select { flex: 0 0 auto; width: auto; }
+  input[type=search] { padding: 11px 12px; border-radius: 10px; border: 1px solid #3f3f46; background: #101014;
+    color: var(--texte); font-size: 15px; }
+  .cadre-styles { max-height: 470px; overflow-y: auto; padding: 4px 6px 4px 2px; margin: 0 -6px 0 -2px; scrollbar-width: thin;
+    scrollbar-color: #3f3f46 transparent; }
+  .vide { display: none; text-align: center; color: #a1a1aa; padding: 30px 10px; font-size: 14px; }
+  .styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .choix.cache, .groupe-titre.cache { display: none; }
+  .choix { position: relative; }
+  .choix .etoile { position: absolute; top: 6px; right: 6px; z-index: 2; width: 30px; height: 30px; border-radius: 50%;
+    border: 0; background: rgba(0,0,0,.55); color: #a1a1aa; font-size: 17px; line-height: 30px; text-align: center; cursor: pointer; }
+  .choix .etoile:hover { color: #fff; }
+  .choix .etoile.on { color: #facc15; }
+  .choix .mini-apercu { height: 105px; }
   .choix { border: 2px solid #2f2f37; border-radius: 12px; overflow: hidden; cursor: pointer;
     background: #111115; transition: border-color .2s, transform .2s; text-align: left; padding: 0; color: var(--texte); }
   .choix:hover { border-color: #52525b; transform: translateY(-2px); }
@@ -644,7 +668,18 @@
 
     <fieldset>
       <legend>2. Choix de l'overlay</legend>
-      <div class="styles" id="styles"></div>
+      <div class="choisi">Style choisi : <b id="nomChoisi">Capsule</b></div>
+      <div class="onglets" id="onglets"></div>
+      <div class="outils">
+        <input type="search" id="recherche" placeholder="🔍 Rechercher un style (ex : néon, noël, GTA…)" autocomplete="off">
+        <select id="tri" aria-label="Trier">
+          <option value="defaut">Tri : par défaut</option>
+          <option value="az">Tri : A → Z</option>
+          <option value="za">Tri : Z → A</option>
+        </select>
+      </div>
+      <div class="cadre-styles"><div class="styles" id="styles"></div>
+        <p class="vide" id="vide">Aucun style ne correspond. ⭐ Clique sur l'étoile d'un style pour l'ajouter aux favoris.</p></div>
       <input type="hidden" id="style" value="capsule">
     </fieldset>
 
@@ -1092,27 +1127,102 @@
   // Grille de choix des overlays
   const grille = $('styles');
   const GROUPES = { classique: 'Styles classiques', jeu: 'Jeux vidéo', fete: 'Fêtes', saison: 'Saisons' };
+  const ICONES = { tous: 'Tous', favoris: '⭐ Favoris', classique: '🎨 Classiques', jeu: '🎮 Jeux vidéo', fete: '🎉 Fêtes', saison: '🍂 Saisons' };
+  const sansAccent = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  let favoris = [];
+  try { favoris = JSON.parse(localStorage.getItem('galu-coeur-favoris') || '[]'); } catch (_) {}
+  let ongletActif = 'tous';
+  try { ongletActif = localStorage.getItem('galu-coeur-onglet') || 'tous'; } catch (_) {}
+
+  // Cartes des styles (avec titres de groupes)
+  const cartes = [];
   let groupePrec = '';
-  Object.entries(STYLES).forEach(([cle, s]) => {
+  Object.entries(STYLES).forEach(([cle, s], ordre) => {
     const g = s.cat || 'classique';
     if (g !== groupePrec) {
       groupePrec = g;
-      const t = document.createElement('div'); t.className = 'groupe-titre'; t.textContent = GROUPES[g];
+      const t = document.createElement('div'); t.className = 'groupe-titre'; t.dataset.cat = g; t.textContent = GROUPES[g];
       grille.appendChild(t);
     }
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'choix'; b.dataset.style = cle;
-    b.innerHTML = `<div class="mini-apercu damier"><iframe tabindex="-1" loading="lazy" title="${s.nom}"></iframe></div>
+    const b = document.createElement('div');
+    b.className = 'choix'; b.dataset.style = cle; b.tabIndex = 0; b.setAttribute('role', 'button');
+    b.innerHTML = `<button type="button" class="etoile" title="Ajouter aux favoris">★</button>
+      <div class="mini-apercu damier"><iframe tabindex="-1" title="${s.nom}"></iframe></div>
       <div class="nom">${s.nom} <small>${s.info}</small></div>`;
     b.addEventListener('click', () => { $('style').value = cle; maj(); });
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } });
+    b.querySelector('.etoile').addEventListener('click', e => {
+      e.stopPropagation();
+      favoris = favoris.includes(cle) ? favoris.filter(f => f !== cle) : [...favoris, cle];
+      try { localStorage.setItem('galu-coeur-favoris', JSON.stringify(favoris)); } catch (_) {}
+      filtrer();
+    });
+    cartes.push({ cle, s, g, ordre, el: b, texte: sansAccent(cle + ' ' + s.nom + ' ' + s.info + ' ' + GROUPES[g]) });
     grille.appendChild(b);
   });
+
+  // Onglets de catégories
+  const onglets = $('onglets');
+  function dessinerOnglets() {
+    const nb = c => c === 'tous' ? cartes.length : c === 'favoris' ? favoris.length : cartes.filter(x => x.g === c).length;
+    onglets.innerHTML = Object.keys(ICONES).map(c =>
+      `<button type="button" class="onglet${c === ongletActif ? ' actif' : ''}" data-cat="${c}">${ICONES[c]}<span>${nb(c)}</span></button>`).join('');
+  }
+  onglets.addEventListener('click', e => {
+    const o = e.target.closest('.onglet'); if (!o) return;
+    ongletActif = o.dataset.cat;
+    try { localStorage.setItem('galu-coeur-onglet', ongletActif); } catch (_) {}
+    filtrer();
+  });
+
+  // Filtre + recherche + tri
+  function filtrer() {
+    dessinerOnglets();
+    const q = sansAccent($('recherche').value.trim());
+    const tri = $('tri').value;
+    const avecTitres = ongletActif === 'tous' && tri === 'defaut' && !q;
+    const visibles = cartes.filter(c =>
+      (ongletActif === 'tous' || (ongletActif === 'favoris' ? favoris.includes(c.cle) : c.g === ongletActif)) &&
+      (!q || q.split(/\s+/).every(m => c.texte.includes(m))));
+    const ordre = [...cartes].sort((a, b) => tri === 'az' ? a.s.nom.localeCompare(b.s.nom, 'fr')
+      : tri === 'za' ? b.s.nom.localeCompare(a.s.nom, 'fr') : a.ordre - b.ordre);
+    // Réordonne : avec titres de groupes seulement en vue « Tous » par défaut
+    grille.querySelectorAll('.groupe-titre').forEach(t => t.classList.toggle('cache', !avecTitres));
+    if (avecTitres) {
+      ordre.forEach(c => grille.appendChild(c.el));
+      grille.querySelectorAll('.groupe-titre').forEach(t => {
+        const premier = cartes.find(c => c.g === t.dataset.cat); grille.insertBefore(t, premier.el);
+      });
+    } else ordre.forEach(c => grille.appendChild(c.el));
+    cartes.forEach(c => {
+      c.el.classList.toggle('cache', !visibles.includes(c));
+      const fav = favoris.includes(c.cle), et = c.el.querySelector('.etoile');
+      et.classList.toggle('on', fav); et.title = fav ? 'Retirer des favoris' : 'Ajouter aux favoris';
+    });
+    $('vide').style.display = visibles.length ? 'none' : 'block';
+    majMiniatures();
+  }
+  $('recherche').addEventListener('input', filtrer);
+  $('tri').addEventListener('change', filtrer);
+
+  // Les mini-aperçus ne tournent que s'ils sont visibles (page plus légère)
+  const visibleDansCadre = new Set();
+  const obs = 'IntersectionObserver' in window ? new IntersectionObserver(ents => {
+    ents.forEach(e => e.isIntersecting ? visibleDansCadre.add(e.target) : visibleDansCadre.delete(e.target));
+    majMiniatures();
+  }, { root: document.querySelector('.cadre-styles'), rootMargin: '150px' }) : null;
+  cartes.forEach(c => obs ? obs.observe(c.el) : visibleDansCadre.add(c.el));
+
   function majMiniatures() {
-    grille.querySelectorAll('.choix').forEach(b => {
-      const p = new URLSearchParams({ src: 'demo', style: b.dataset.style });
-      optionsLook(p);
-      const u = base + '?' + p;
-      const f = b.querySelector('iframe');
+    cartes.forEach(({ el }) => {
+      const f = el.querySelector('iframe');
+      const actif = !el.classList.contains('cache') && visibleDansCadre.has(el);
+      let u = 'about:blank';
+      if (actif) {
+        const p = new URLSearchParams({ src: 'demo', style: el.dataset.style });
+        optionsLook(p);
+        u = base + '?' + p;
+      }
       if (f.dataset.u !== u) { f.dataset.u = u; f.src = u; }
     });
   }
@@ -1136,6 +1246,7 @@
     const src = $('source').value;
     document.querySelectorAll('.bloc-source').forEach(b => b.classList.toggle('actif', b.dataset.source === src));
     grille.querySelectorAll('.choix').forEach(b => b.classList.toggle('actif', b.dataset.style === $('style').value));
+    $('nomChoisi').textContent = (STYLES[$('style').value] || {}).nom || '';
     $('tailleVal').textContent = $('taille').value;
     $('lien').value = construireLien(false);
     try {
@@ -1158,6 +1269,7 @@
     setTimeout(() => $('ok').textContent = '', 3500);
   });
 
+  filtrer();
   maj();
 })();
 </script>
