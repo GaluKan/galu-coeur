@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://galukan.github.io/galu-coeur/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Orbitron:wght@700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Creepster&family=Mountains+of+Christmas:wght@700&family=Orbitron:wght@700;900&family=Pacifico&family=Press+Start+2P&family=Rye&display=swap" rel="stylesheet">
 <style>
   :root {
     --rouge: #e11d2e;
@@ -380,6 +380,184 @@
   .s-minimal .bpm { font-size: 92px; font-weight: 800; letter-spacing: -3px; color: #fff; line-height: 1;
     text-shadow: 0 3px 10px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.8); }
 
+  /* ======================= Fêtes et saisons ======================= */
+  .fete { position: relative; display: flex; align-items: center; gap: 20px; padding: 18px 30px 18px 22px;
+    border-radius: 26px; background: var(--f-fond); border: 3px solid var(--f-bord);
+    box-shadow: 0 8px 26px rgba(0,0,0,.45), 0 0 22px var(--f-lueur, transparent); overflow: hidden; min-width: 330px; }
+  .sans-fond .fete { background: transparent; border-color: transparent; box-shadow: none; overflow: visible; }
+  .fete .deco { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+  .fete .p { position: absolute; top: -30px; font-size: var(--t, 20px); opacity: .9; animation: tombe var(--d, 6s) linear infinite;
+    animation-delay: var(--r, 0s); color: var(--f-part, #fff); text-shadow: 0 0 6px rgba(0,0,0,.25); }
+  .fete.monte .p { top: auto; bottom: -30px; animation-name: monte; }
+  .fete.vole .p { top: var(--y, 20%); left: -40px; animation-name: vole; }
+  @keyframes tombe { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: .95; }
+    50% { transform: translate(14px, 90px) rotate(160deg); } 90% { opacity: .9; } 100% { transform: translate(-8px, 190px) rotate(320deg); opacity: 0; } }
+  @keyframes monte { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: .95; }
+    50% { transform: translate(-12px, -80px) scale(1); } 100% { transform: translate(10px, -180px) scale(.8); opacity: 0; } }
+  @keyframes vole { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 30% { transform: translate(140px, -18px); }
+    60% { transform: translate(280px, 14px); } 90% { opacity: 1; } 100% { transform: translate(470px, -10px); opacity: 0; } }
+  .fete .gauche { position: relative; z-index: 1; width: 92px; height: 92px; flex: none; }
+  .fete .gauche svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 10px var(--f-lueur, rgba(0,0,0,.3))); }
+  .fete .gauche svg path { fill: var(--f-coeur); }
+  .fete .badge { position: absolute; right: -14px; top: -14px; font-size: 40px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45));
+    animation: balance 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+  @keyframes balance { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+  .fete .txt { position: relative; z-index: 1; display: flex; flex-direction: column; line-height: 1; }
+  .fete .titre-fete { font-family: var(--f-police, inherit); font-size: 24px; color: var(--f-titre); letter-spacing: .5px;
+    text-shadow: 0 2px 6px rgba(0,0,0,.45); white-space: nowrap; }
+  .fete .valeur { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 6px; }
+  .fete .bpm { font-size: 66px; letter-spacing: -2px; color: var(--f-chiffre, #fff); text-shadow: 0 3px 8px rgba(0,0,0,.5); }
+  .fete .unite { font-size: 18px; font-weight: 900; color: var(--f-titre); }
+  .fete .zone { font-size: 14px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--f-zone, #fff);
+    text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+
+  .s-noel { --f-fond: linear-gradient(135deg, #8b0d18, #c3172b 55%, #0f5a2f); --f-bord: #f5c542; --f-coeur: #fff;
+    --f-titre: #ffe8a3; --f-police: "Mountains of Christmas", Georgia, serif; --f-lueur: rgba(245,197,66,.45); }
+  .s-noel .fete .titre-fete { font-size: 30px; font-weight: 700; }
+  .s-nouvelan { --f-fond: radial-gradient(circle at 30% 20%, #2b2350, #0a0a14 70%); --f-bord: #f5c542; --f-coeur: #f5c542;
+    --f-titre: #ffe08a; --f-police: Georgia, serif; --f-lueur: rgba(245,197,66,.5); --f-part: #ffd75e; }
+  .s-valentin { --f-fond: linear-gradient(135deg, #ff5f9e, #e1306c 60%, #b0105a); --f-bord: #ffd1e3; --f-coeur: #fff;
+    --f-titre: #fff0f6; --f-police: Pacifico, cursive; --f-lueur: rgba(255,95,158,.6); --f-part: #fff; }
+  .s-valentin .fete .titre-fete { font-size: 26px; }
+  .s-paques { --f-fond: linear-gradient(135deg, #fff3b0, #ffd6e8 50%, #c9b6ff); --f-bord: #fff; --f-coeur: #ff7eb6;
+    --f-titre: #7a3fb5; --f-chiffre: #4b1f80; --f-zone: #4b1f80; --f-police: Pacifico, cursive; --f-lueur: rgba(201,182,255,.7); }
+  .s-paques .fete { border-radius: 60px 60px 40px 40px; }
+  .s-paques .fete .bpm { text-shadow: 0 2px 0 #fff, 0 3px 8px rgba(75,31,128,.3); }
+  .s-paques .fete .zone { text-shadow: none; }
+  .s-halloween { --f-fond: radial-gradient(circle at 70% 30%, #3b1458, #12081c 70%); --f-bord: #ff7a00; --f-coeur: #ff7a00;
+    --f-titre: #ff9a2e; --f-police: Creepster, Impact, sans-serif; --f-lueur: rgba(255,122,0,.55); --f-chiffre: #f3ffe0; }
+  .s-halloween .fete .titre-fete { font-size: 32px; letter-spacing: 2px; }
+  .s-halloween .fete .bpm { font-family: Creepster, Impact, sans-serif; font-weight: 400; letter-spacing: 3px;
+    text-shadow: 0 0 12px #7cff4f, 0 3px 6px #000; }
+  .s-juillet { --f-fond: linear-gradient(90deg, #0b2a8a 0 10px, #f4f4f5 10px 20px, #d0112b 20px 30px, transparent 30px),
+      radial-gradient(circle at 70% 20%, #1c3a9e, #07123d 75%); --f-bord: #fff;
+    --f-coeur: #fff; --f-titre: #fff; --f-lueur: rgba(255,255,255,.35); }
+  .s-juillet .fete .titre-fete { font-weight: 900; font-size: 22px; letter-spacing: 3px; text-transform: uppercase;
+    text-shadow: 0 2px 6px rgba(0,0,0,.7); }
+  .s-juillet .fete .bpm, .s-juillet .fete .unite, .s-juillet .fete .zone { text-shadow: 0 0 3px #000, 0 2px 8px rgba(0,0,0,.8); }
+  .s-juillet .fete .unite { color: #fff; }
+  .s-juillet .fete .gauche svg path { stroke: #d0112b; stroke-width: 5; }
+  .s-juillet .fete { padding-left: 46px; }
+  .s-printemps { --f-fond: linear-gradient(135deg, #b8f0c4, #7fd8a0 50%, #ffc4dd); --f-bord: #fff; --f-coeur: #ff6fa8;
+    --f-titre: #1f6b3a; --f-chiffre: #fff; --f-zone: #1f6b3a; --f-police: Pacifico, cursive; --f-lueur: rgba(255,111,168,.45); }
+  .s-printemps .fete .zone { text-shadow: none; }
+  .s-ete { --f-fond: linear-gradient(180deg, #ffb347 0%, #ff7e5f 45%, #2bb5d8 100%); --f-bord: #fff3c4; --f-coeur: #fff;
+    --f-titre: #fff8dc; --f-police: Pacifico, cursive; --f-lueur: rgba(255,179,71,.6); }
+  .s-automne { --f-fond: linear-gradient(135deg, #7a2e0e, #b5541b 55%, #d98c2b); --f-bord: #f3c77b; --f-coeur: #ffcf70;
+    --f-titre: #ffe6b8; --f-police: Georgia, serif; --f-lueur: rgba(217,140,43,.5); }
+  .s-automne .fete .titre-fete { font-style: italic; font-weight: 700; }
+  .s-hiver { --f-fond: linear-gradient(135deg, #0e2a4d, #1e5a8c 55%, #8fd3ff); --f-bord: #e6f6ff; --f-coeur: #e6f6ff;
+    --f-titre: #d8f2ff; --f-police: Georgia, serif; --f-lueur: rgba(143,211,255,.6); }
+  .s-hiver .fete .titre-fete { letter-spacing: 4px; text-transform: uppercase; font-size: 20px; font-weight: 700; }
+
+  /* Feux d'artifice (Nouvel An, 14 Juillet) */
+  .fete .feu-art { position: absolute; width: 4px; height: 4px; border-radius: 50%; z-index: 0;
+    left: var(--x); top: var(--y); animation: eclate 2.4s ease-out infinite; animation-delay: var(--r); }
+  .fete .feu-art::before { content: ''; position: absolute; inset: -40px; border-radius: 50%;
+    background: radial-gradient(circle, transparent 30%, var(--c) 31% 34%, transparent 36%),
+      repeating-conic-gradient(var(--c) 0 3deg, transparent 3deg 24deg);
+    -webkit-mask: radial-gradient(circle, transparent 25%, #000 26% 60%, transparent 62%);
+            mask: radial-gradient(circle, transparent 25%, #000 26% 60%, transparent 62%); }
+  @keyframes eclate { 0% { transform: scale(.1); opacity: 0; } 10% { opacity: 1; } 70% { opacity: .9; } 100% { transform: scale(1.2); opacity: 0; } }
+
+  /* ======================= Jeux vidéo ======================= */
+  /* ---------- GTA V (HUD) ---------- */
+  .s-gtav { display: flex; align-items: center; gap: 18px; font-family: Anton, Impact, "Arial Narrow", sans-serif; }
+  .s-gtav .radar { width: 130px; height: 130px; border-radius: 50%; position: relative; overflow: hidden; flex: none;
+    background: radial-gradient(circle, #3d4f3a 0%, #24301f 70%), #24301f; border: 4px solid rgba(0,0,0,.75);
+    box-shadow: 0 4px 14px rgba(0,0,0,.6); }
+  .s-gtav .radar::before { content: ''; position: absolute; inset: 0;
+    background: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px) 0 0 / 16px 16px,
+      linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px) 0 0 / 16px 16px; }
+  .s-gtav .balayage { position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(120,255,140,.0) 0deg, rgba(120,255,140,.35) 50deg, transparent 52deg);
+    animation: balayage 3s linear infinite; }
+  @keyframes balayage { to { transform: rotate(360deg); } }
+  .s-gtav .radar svg { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; overflow: visible;
+    filter: drop-shadow(0 0 6px var(--couleur)); }
+  .s-gtav .radar .onde { inset: 30%; }
+  .s-gtav .col { display: flex; flex-direction: column; gap: 6px; }
+  .s-gtav .blocs { display: flex; gap: 2px; font-size: 30px; line-height: 1; }
+  .s-gtav .blocs i { font-style: normal; color: rgba(255,255,255,.28); -webkit-text-stroke: 2px #000; paint-order: stroke fill; }
+  .s-gtav .blocs i.on { color: #fff; animation: clignote .8s steps(1) infinite; }
+  @keyframes clignote { 50% { color: #f4d35e; } }
+  .s-gtav .valeur { display: flex; align-items: baseline; gap: 8px; }
+  .s-gtav .bpm { font-family: inherit; font-weight: 400; font-size: 70px; line-height: .9; color: #6fd36f; letter-spacing: 1px;
+    -webkit-text-stroke: 3px #000; paint-order: stroke fill; text-shadow: 3px 3px 0 #000; }
+  .s-gtav .unite { font-size: 26px; color: #fff; -webkit-text-stroke: 2px #000; paint-order: stroke fill; }
+  .s-gtav .barres { display: flex; gap: 6px; width: 260px; }
+  .s-gtav .barre { flex: 1; height: 12px; background: rgba(0,0,0,.6); border: 2px solid rgba(0,0,0,.8); position: relative; }
+  .s-gtav .barre i { position: absolute; left: 0; top: 0; bottom: 0; transition: width .8s ease; }
+  .s-gtav .barre.vie i { width: calc(var(--ratio) * 100%); background: #59b359; }
+  .s-gtav .barre.armure i { width: calc((1 - var(--ratio)) * 100%); background: #4d9de0; }
+  .s-gtav .zone { font-size: 20px; letter-spacing: 1px; color: #f4d35e; -webkit-text-stroke: 1.5px #000; paint-order: stroke fill;
+    text-transform: uppercase; }
+
+  /* ---------- Red Dead 2 (avis de recherche) ---------- */
+  .s-rdr2 { width: 290px; padding: 22px 24px 20px; position: relative; text-align: center; color: #3b2412;
+    font-family: Rye, Georgia, serif;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(120,80,30,.25), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(110,70,25,.3), transparent 45%),
+      radial-gradient(circle at 60% 40%, rgba(255,255,255,.25), transparent 50%),
+      linear-gradient(160deg, #ecd9ac, #d8bc82 60%, #c9a565);
+    clip-path: polygon(0 2%, 6% 0, 14% 1.5%, 25% 0, 38% 1%, 50% 0, 63% 1.5%, 75% 0, 88% 1.2%, 100% 0, 99% 12%, 100% 25%, 98.5% 40%,
+      100% 55%, 99% 70%, 100% 85%, 99% 100%, 86% 98.5%, 74% 100%, 61% 98.8%, 48% 100%, 36% 98.6%, 24% 100%, 12% 98.7%, 0 100%,
+      1.2% 86%, 0 72%, 1% 58%, 0 44%, 1.4% 30%, 0 16%);
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+  .s-rdr2 .clou { position: absolute; top: 8px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ccc, #444); }
+  .s-rdr2 .titre-rdr { font-size: 34px; letter-spacing: 2px; line-height: 1; margin-top: 6px; }
+  .s-rdr2 .sous { font-size: 13px; letter-spacing: 3px; margin: 4px 0 10px; font-family: Georgia, serif; font-weight: 700; }
+  .s-rdr2 .noyau { width: 110px; height: 110px; margin: 0 auto; position: relative; }
+  .s-rdr2 .noyau svg.anneau-rdr { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .s-rdr2 .anneau-rdr circle { fill: none; stroke-width: 8; }
+  .s-rdr2 .anneau-rdr .fond-a { stroke: rgba(59,36,18,.2); }
+  .s-rdr2 .anneau-rdr .plein { stroke: #7a1d10; stroke-dasharray: calc(var(--ratio) * 289) 289; transition: stroke-dasharray .8s ease; }
+  .s-rdr2 .noyau svg.petit { position: absolute; inset: 24px; width: 62px; height: 62px; overflow: visible; }
+  .s-rdr2 .noyau svg.petit path { fill: #7a1d10; stroke: #3b2412; stroke-width: 3; }
+  .s-rdr2 .valeur { display: flex; justify-content: center; align-items: baseline; gap: 6px; margin-top: 8px; }
+  .s-rdr2 .bpm { font-family: Rye, Georgia, serif; font-weight: 400; font-size: 46px; color: #3b2412; }
+  .s-rdr2 .unite { font-size: 16px; }
+  .s-rdr2 .filet { height: 2px; background: #3b2412; margin: 8px 20px; opacity: .6; }
+  .s-rdr2 .prime-l { font-size: 14px; letter-spacing: 2px; font-family: Georgia, serif; font-weight: 700; }
+  .s-rdr2 .prime { font-size: 30px; color: #7a1d10; }
+  .s-rdr2 .zone { font-family: Georgia, serif; font-style: italic; font-weight: 700; font-size: 14px; margin-top: 4px; }
+
+  /* ---------- GTA 6 (néon Vice) ---------- */
+  .s-gta6 { width: 420px; height: 190px; position: relative; border-radius: 22px; overflow: hidden;
+    background: linear-gradient(180deg, #2a0f4a 0%, #c2187a 42%, #ff7a45 62%, #ffb15c 70%, #1aa6b7 71%, #0b4f6c 100%);
+    box-shadow: 0 0 0 3px #ff5fc8, 0 0 26px rgba(255,95,200,.6); font-family: Anton, Impact, sans-serif; }
+  .s-gta6.sans-fond { background: transparent; box-shadow: none; }
+  .s-gta6.sans-fond .soleil, .s-gta6.sans-fond .palmier, .s-gta6.sans-fond .reflet { display: none; }
+  .s-gta6 .soleil { position: absolute; left: 50%; top: 34px; width: 150px; height: 150px; margin-left: -75px; border-radius: 50%;
+    background: linear-gradient(180deg, #fff1a8, #ff9a3c 60%, #ff4f8b);
+    -webkit-mask: linear-gradient(180deg, #000 0 55%, transparent 55% 60%, #000 60% 66%, transparent 66% 70%, #000 70% 75%, transparent 75% 78%, #000 78% 82%, transparent 82%);
+            mask: linear-gradient(180deg, #000 0 55%, transparent 55% 60%, #000 60% 66%, transparent 66% 70%, #000 70% 75%, transparent 75% 78%, #000 78% 82%, transparent 82%);
+    filter: drop-shadow(0 0 18px rgba(255,154,60,.8)); }
+  .s-gta6 .reflet { position: absolute; left: 0; right: 0; top: 71%; height: 3px; background: rgba(255,255,255,.35);
+    animation: vague 3s ease-in-out infinite; }
+  @keyframes vague { 50% { transform: translateY(6px); opacity: .5; } }
+  .s-gta6 .palmier { position: absolute; bottom: 0; width: 110px; height: 170px; fill: #1a0726; }
+  .s-gta6 .palmier.g { left: -16px; transform-origin: 50% 100%; animation: ventp 4s ease-in-out infinite; }
+  .s-gta6 .palmier.d { right: -20px; transform: scaleX(-1); }
+  @keyframes ventp { 50% { transform: rotate(-2deg); } }
+  .s-gta6 .contenu { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .s-gta6 .titre-vice { font-family: Pacifico, cursive; font-size: 28px; color: #fff; line-height: 1;
+    text-shadow: 0 0 6px #ff5fc8, 0 0 16px #ff5fc8, 0 2px 0 #7a0f5a; transform: rotate(-6deg); }
+  .s-gta6 .valeur { display: flex; align-items: baseline; gap: 8px; }
+  .s-gta6 .bpm { font-family: inherit; font-weight: 400; font-size: 82px; line-height: .95; letter-spacing: 2px;
+    background: linear-gradient(180deg, #fff 0%, #ffd1f0 40%, #ff5fc8 100%); -webkit-background-clip: text; background-clip: text;
+    color: transparent; filter: drop-shadow(0 0 6px #2ee6ff) drop-shadow(3px 3px 0 #2a0f4a); }
+  .s-gta6 .unite { font-size: 24px; color: #2ee6ff; text-shadow: 0 0 8px #2ee6ff, 2px 2px 0 #2a0f4a; }
+  .s-gta6 .zone { font-size: 16px; letter-spacing: 4px; color: #fff; text-transform: uppercase; text-shadow: 0 0 6px #2ee6ff, 0 2px 4px #2a0f4a; }
+
+  /* Titres de groupes dans la page de réglages */
+  .groupe-titre { grid-column: 1 / -1; font-weight: 800; color: #e4e4e7; margin: 10px 0 -2px; font-size: 15px;
+    display: flex; align-items: center; gap: 10px; }
+  .groupe-titre::after { content: ''; flex: 1; height: 1px; background: #2f2f37; }
+  .groupe-titre:first-child { margin-top: 0; }
+
   /* ======================= CONFIGURATION ======================= */
   #config { min-height: 100vh; background: var(--noir); padding: 28px 18px 60px; }
   .carte { max-width: 760px; margin: 0 auto; }
@@ -604,7 +782,88 @@
       <div class="zone">Connexion…</div>` },
     minimal: { nom: 'Minimal', info: 'juste le chiffre', html: () => `
       ${coeurSvg('petit')}<span class="bpm">--</span>` },
+    // ---------- Jeux vidéo ----------
+    gtav: { cat: 'jeu', nom: 'GTA V', info: 'radar et étoiles', html: () => `
+      <div class="radar"><div class="balayage"></div><div class="onde"></div>${coeurSvg('')}</div>
+      <div class="col">
+        <div class="blocs">${'<i>★</i>'.repeat(5)}</div>
+        <div class="valeur"><span class="bpm">--</span><span class="unite">BPM</span></div>
+        <div class="barres"><div class="barre vie"><i></i></div><div class="barre armure"><i></i></div></div>
+        <span class="zone">Connexion…</span>
+      </div>` },
+    rdr2: { cat: 'jeu', nom: 'Red Dead 2', info: 'avis de recherche', html: () => `
+      <div class="clou"></div>
+      <div class="titre-rdr">WANTED</div>
+      <div class="sous">MORT OU VIF</div>
+      <div class="noyau"><svg class="anneau-rdr" viewBox="0 0 110 110"><circle class="fond-a" cx="55" cy="55" r="46"/><circle class="plein" cx="55" cy="55" r="46"/></svg>${coeurSvg('petit')}</div>
+      <div class="valeur"><span class="bpm">--</span><span class="unite">BPM</span></div>
+      <div class="filet"></div>
+      <div class="prime-l">PRIME</div><div class="prime">-- $</div>
+      <div class="zone">Connexion…</div>` },
+    gta6: { cat: 'jeu', nom: 'GTA 6', info: 'néon Vice', html: () => `
+      <div class="soleil"></div><div class="reflet"></div>
+      <svg class="palmier g" viewBox="0 0 110 170"><path d="M52 170 C50 130 48 95 56 62 L60 62 C54 95 57 130 60 170 Z M58 62 C40 48 20 50 4 64 C22 50 40 52 56 60 Z M58 62 C48 40 30 28 10 30 C30 34 46 44 57 60 Z M58 62 C62 38 78 22 100 20 C82 30 66 44 60 60 Z M58 62 C76 50 98 52 110 66 C94 56 76 56 60 62 Z M58 62 C60 44 56 26 44 12 C58 24 64 42 60 60 Z"/></svg>
+      <svg class="palmier d" viewBox="0 0 110 170"><path d="M52 170 C50 130 48 95 56 62 L60 62 C54 95 57 130 60 170 Z M58 62 C40 48 20 50 4 64 C22 50 40 52 56 60 Z M58 62 C48 40 30 28 10 30 C30 34 46 44 57 60 Z M58 62 C62 38 78 22 100 20 C82 30 66 44 60 60 Z M58 62 C76 50 98 52 110 66 C94 56 76 56 60 62 Z M58 62 C60 44 56 26 44 12 C58 24 64 42 60 60 Z"/></svg>
+      <div class="contenu"><span class="titre-vice">Vice Beach</span>
+        <div class="valeur"><span class="bpm">--</span><span class="unite">BPM</span></div>
+        <span class="zone">Connexion…</span></div>` },
+    // ---------- Fêtes ----------
+    noel:      { cat: 'fete', nom: 'Noël', info: 'neige et sapin', html: () => fete({ titre: 'Joyeux Noël', badge: '🎄', parts: ['❄', '❅', '✦'], n: 14 }) },
+    nouvelan:  { cat: 'fete', nom: 'Nouvel An', info: 'feux d\'artifice', html: () => fete({ titre: 'Bonne année ' + anneeFete(), badge: '🥂', parts: ['✦', '✧', '·'], n: 10, feux: ['#ffd75e', '#ff5f9e', '#7dd3fc'] }) },
+    valentin:  { cat: 'fete', nom: 'Saint-Valentin', info: 'cœurs qui montent', html: () => fete({ titre: 'Saint-Valentin', badge: '💘', parts: ['❤', '♥', '💕'], n: 12, sens: 'monte' }) },
+    paques:    { cat: 'fete', nom: 'Pâques', info: 'œufs et fleurs', html: () => fete({ titre: 'Joyeuses Pâques', badge: '🐰', parts: ['🥚', '🌷', '🐣', '🌼'], n: 9, t: 18 }) },
+    halloween: { cat: 'fete', nom: 'Halloween', info: 'citrouille et chauves-souris', html: () => fete({ titre: 'Halloween', badge: '🎃', parts: ['🦇'], n: 5, sens: 'vole', t: 24 }) },
+    juillet:   { cat: 'fete', nom: '14 Juillet', info: 'bleu blanc rouge', html: () => fete({ titre: 'Fête nationale', badge: '🎆', parts: [], n: 0, feux: ['#ffffff', '#ff3b4f', '#5b8cff'] }) },
+    // ---------- Saisons ----------
+    printemps: { cat: 'saison', nom: 'Printemps', info: 'pétales', html: () => fete({ titre: 'Printemps', badge: '🌸', parts: ['🌸', '🌼', '🍃'], n: 10, t: 18 }) },
+    ete:       { cat: 'saison', nom: 'Été', info: 'soleil et plage', html: () => fete({ titre: 'Ça chauffe !', badge: '☀️', parts: ['🌴', '🏖️', '🍉', '🕶️'], n: 6, sens: 'monte', t: 20 }) },
+    automne:   { cat: 'saison', nom: 'Automne', info: 'feuilles qui tombent', html: () => fete({ titre: 'Automne', badge: '🍁', parts: ['🍂', '🍁', '🍃'], n: 10, t: 20 }) },
+    hiver:     { cat: 'saison', nom: 'Hiver', info: 'flocons', html: () => fete({ titre: 'Hiver', badge: '❄️', parts: ['❄', '❅', '❆'], n: 16 }) },
+    auto:      { cat: 'saison', nom: 'Auto', info: 'change selon la date', html: () => '' },
   };
+
+  // Gabarit commun des styles de fêtes et saisons
+  function fete(o) {
+    const alea = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
+    let deco = '';
+    for (let i = 0; i < o.n; i++) {
+      const c = o.parts[i % o.parts.length];
+      deco += `<span class="p" style="left:${alea(0, 95)}%;--y:${alea(5, 70)}%;--d:${alea(5, 9)}s;--r:-${alea(0, 9)}s;--t:${alea((o.t || 16) * .7, (o.t || 16) * 1.3)}px">${c}</span>`;
+    }
+    (o.feux || []).forEach((c, i) => [0, 1].forEach(j => {
+      deco += `<span class="feu-art" style="--c:${c};--x:${alea(10, 90)}%;--y:${alea(15, 60)}%;--r:-${(i * .8 + j * 1.2).toFixed(1)}s"></span>`;
+    }));
+    return `<div class="fete ${o.sens || ''}"><div class="deco">${deco}</div>
+      <div class="gauche">${coeurSvg('')}<span class="badge">${o.badge}</span></div>
+      <div class="txt"><span class="titre-fete">${o.titre}</span>
+        <div class="valeur"><span class="bpm">--</span><span class="unite">BPM</span></div>
+        <span class="zone">Connexion…</span></div></div>`;
+  }
+  // Année affichée pour le Nouvel An (en décembre : l'année qui arrive)
+  function anneeFete() { const d = new Date(); return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(); }
+  // Dimanche de Pâques (calcul de Meeus)
+  function datePaques(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+      g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+      l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+      mois = Math.floor((h + l - 7 * m + 114) / 31), jour = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, mois - 1, jour);
+  }
+  // Style automatique selon la date du jour
+  function styleDuJour(d = new Date()) {
+    const md = (d.getMonth() + 1) * 100 + d.getDate(); // ex : 1224 = 24 décembre
+    const p = datePaques(d.getFullYear()), ecart = (d - p) / 864e5;
+    if (md >= 1201 && md <= 1226) return 'noel';
+    if (md >= 1227 || md <= 107) return 'nouvelan';
+    if (md >= 207 && md <= 215) return 'valentin';
+    if (ecart >= -7 && ecart <= 2) return 'paques';
+    if (md >= 710 && md <= 715) return 'juillet';
+    if (md >= 1015 && md <= 1101) return 'halloween';
+    if (md >= 320 && md <= 620) return 'printemps';
+    if (md >= 621 && md <= 921) return 'ete';
+    if (md >= 922 && md <= 1220) return 'automne';
+    return 'hiver';
+  }
 
   // Cœur en pixels (7 × 6) pour le style Rétro
   const PIXELS = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...']
@@ -641,7 +900,8 @@
   if (params.has('src')) {
     document.body.classList.add('mode-overlay');
     const root = document.documentElement.style;
-    const nomStyle = STYLES[params.get('style')] ? params.get('style') : 'capsule';
+    let nomStyle = STYLES[params.get('style')] ? params.get('style') : 'capsule';
+    if (nomStyle === 'auto') nomStyle = styleDuJour();
     const widget = document.createElement('div');
     widget.className = 'widget hors-ligne s-' + nomStyle;
     widget.innerHTML = STYLES[nomStyle].html();
@@ -718,6 +978,7 @@
       if (bpmAffiche === 0) bpmAffiche = dernierBpm;
       else if (bpmAffiche !== dernierBpm) bpmAffiche += Math.sign(dernierBpm - bpmAffiche);
       setTexte('.bpm', bpmAffiche);
+      setTexte('.prime', (bpmAffiche * 10).toLocaleString('fr-FR') + ' $');
     }, 90);
 
     // Plus de données depuis 20 s : widget grisé
@@ -830,7 +1091,15 @@
 
   // Grille de choix des overlays
   const grille = $('styles');
+  const GROUPES = { classique: 'Styles classiques', jeu: 'Jeux vidéo', fete: 'Fêtes', saison: 'Saisons' };
+  let groupePrec = '';
   Object.entries(STYLES).forEach(([cle, s]) => {
+    const g = s.cat || 'classique';
+    if (g !== groupePrec) {
+      groupePrec = g;
+      const t = document.createElement('div'); t.className = 'groupe-titre'; t.textContent = GROUPES[g];
+      grille.appendChild(t);
+    }
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'choix'; b.dataset.style = cle;
     b.innerHTML = `<div class="mini-apercu damier"><iframe tabindex="-1" loading="lazy" title="${s.nom}"></iframe></div>
